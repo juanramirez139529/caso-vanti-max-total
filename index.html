@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caso de negocio · Vanti Max Total</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;600;700&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobria y numérica, como la mesa de gráficos de un diario financiero; habla el idioma del comité.
+   IDEA: el modelo del piloto como hoja de cálculo viva: supuestos editables a la izquierda, los tres indicadores a la derecha.
+   PICTURE: la curva de inversión contra margen acumulado del piloto, con el mes en que se paga; luego canales y cosechas.
+   COLOUR and TYPE: identidad del deck de Vanti: fondo crema, azul #0B2E52, amarillo #F2B92E, rojo solo para Total; Barlow Condensed + Mulish.
+   LAYOUT: de lo macro a lo micro: veredicto, indicadores, curva, economía por hogar, canales, cosechas, qué tiene que ser cierto, supuestos. */
+:root{color-scheme:light dark;--bg:light-dark(#F7F4EF,#0d1520);--ink:light-dark(#0B2E52,#eef2f7);--mut:light-dark(#677791,#9fb0c8);--line:light-dark(#e2dccf,#24324a);--card:light-dark(#ffffff,#132036);--navy:light-dark(#0B2E52,#2a4f7d);--yel:#F2B92E;--red:#EE1C04;--ok:#2F7D5B;--soft:light-dark(#efe9dd,#1a2940);--inp:light-dark(#0b4fd1,#9fc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Mulish,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",sans-serif}
+h1{font-size:clamp(34px,4vw,52px);line-height:1.02;font-weight:700;margin:0 0 10px;text-wrap:balance}
+h2{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:700}
+.lead{color:var(--mut);margin:0 0 18px;max-width:74ch}
+.wrap{display:grid;grid-template-columns:350px minmax(0,1fr);max-width:1480px;margin:0 auto}
+aside{border-right:1px solid var(--line);padding:24px 22px 40px;position:sticky;top:0;height:100vh;overflow-y:auto;order:-1}
+main{padding:28px clamp(16px,3vw,44px) 60px}
+.band{padding:30px 0;border-top:1px solid var(--line)}.band:first-child{border-top:0;padding-top:0}
+.tag{font-size:13px;color:var(--mut);font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.k{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-height:170px;border-top:6px solid var(--line)}
+.k .lb{font-size:13px;color:var(--mut);font-weight:700}
+.k .big{font-size:clamp(34px,3.2vw,52px);line-height:1;font-weight:700;margin-top:4px;white-space:nowrap}
+.k .sb{font-size:13px;color:var(--mut);line-height:1.35;margin-top:auto}
+.k.g{border-top-color:var(--ok)}.k.y{border-top-color:var(--yel)}.k.r{border-top-color:var(--red)}
+.k.tot .big{font-size:clamp(30px,2.6vw,42px)}.k.tot{background:var(--navy);color:#fff;border-top-color:var(--navy)}.k.tot .lb,.k.tot .sb{color:#c9d3e0}.k.tot .big{color:var(--yel)}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;color:#fff;width:max-content}
+.pill.g{background:var(--ok)}.pill.y{background:var(--yel);color:#0B2E52}.pill.r{background:var(--red)}
+.fig{position:relative;min-height:360px;margin-top:8px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-bottom:0}
+.note{background:var(--soft);border-radius:16px;padding:16px 18px;font-size:15px;margin-top:14px}
+.scroll{overflow-x:auto}
+.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.cc{background:var(--card);border-radius:16px;padding:16px}
+.cc h3{margin:0 0 2px;font:700 22px "Barlow Condensed",sans-serif}
+.cc .f1{font-size:13px;color:var(--mut);margin-bottom:10px}
+.step{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--line)}.step b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cc .res{display:flex;align-items:baseline;gap:8px;margin-top:10px}.cc .res .big{font-size:40px;font-weight:700}
+aside h3{font-size:15px;margin:22px 0 6px;font-weight:800}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.f .u{position:relative}
+input[type=number]{width:100%;font:600 16px Mulish,sans-serif;padding:8px 44px 8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--inp);text-align:right;min-height:40px}
+.f .u em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;color:var(--mut);pointer-events:none}
+input:focus-visible,button:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+.btn{font:700 14px Mulish,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;width:100%;margin-top:18px}
+.hint{font-size:12.5px;color:var(--mut);line-height:1.4;margin:2px 0 6px}
+.warn{color:var(--red);font-size:13px;font-weight:700;min-height:18px}
+ul.src{padding-left:18px;margin:8px 0;color:var(--mut);font-size:14px}ul.src li{margin:5px 0}ul.src b{color:var(--ink)}
+footer{color:var(--mut);font-size:13px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ch{grid-template-columns:1fr}}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-top:1px solid var(--line);order:2}main{order:1}}
+@media(max-width:600px){table{font-size:13px}.fig{min-height:300px}.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<main>
+<section class="band">
+  <div class="tag">Vanti Max Total · Caso de negocio del piloto de 6 meses · Seguro de exequias + Vanti Max</div>
+  <h1 id="title">—</h1>
+  <p class="lead" id="sub"></p>
+  <div class="kpis">
+    <div class="k" id="kPB"><span class="lb">Rentabilidad · payback por hogar</span><span class="big" id="vPB">—</span><span class="pill" id="pPB"></span><span class="sb" id="sPB"></span></div>
+    <div class="k" id="kPE"><span class="lb">Retención · persistencia a 6 meses</span><span class="big" id="vPE">—</span><span class="pill" id="pPE"></span><span class="sb" id="sPE"></span></div>
+    <div class="k" id="kUS"><span class="lb">Engagement · hogares que usan su plan</span><span class="big" id="vUS">—</span><span class="pill" id="pUS"></span><span class="sb" id="sUS"></span></div>
+    <div class="k tot"><span class="lb">Margen del piloto en 12 meses</span><span class="big" id="vMG">—</span><span class="sb" id="sMG"></span></div>
+  </div>
+  <p class="hint">Semáforo igual al de la lámina 4: payback ≤6 escalar · 6–8 ajustar · &gt;8 parar; persistencia ≥85% · 75–85% · &lt;75%; uso ≥30% · 20–30% · &lt;20%.</p>
+</section>
+
+<section class="band">
+  <h2>Inversión contra margen acumulado del piloto</h2>
+  <p class="lead" id="curveLead"></p>
+  <div class="fig" id="figWrap"><svg id="chart" role="img" aria-label="Inversión en adquisición frente a margen acumulado por mes"></svg></div>
+  <div class="legend"><span><i style="background:var(--red)"></i>Inversión acumulada en conseguir hogares</span><span><i style="background:var(--navy)"></i>Margen acumulado</span><span><i style="background:var(--yel)"></i>Resultado neto</span></div>
+</section>
+
+<section class="band">
+  <h2>Economía de un hogar al mes</h2>
+  <p class="lead">Lo que deja un hogar que entra nuevo a Vanti Max Total y uno que ya tenía Vanti Max y sube de plan. El seguro de exequias lo emite la aseguradora aliada: Vanti recibe la diferencia de precio y una comisión de canal; el riesgo lo asume la aseguradora.</p>
+  <div class="scroll"><table id="tUnit" style="min-width:560px"></table></div>
+</section>
+
+<section class="band">
+  <h2>Dos canales, 20.000 hogares</h2>
+  <p class="lead">Cada tarjeta muestra el embudo del canal en los 6 meses, lo que cuesta conseguir cada hogar y en cuántos meses se paga.</p>
+  <div class="ch" id="chans"></div>
+  <div class="scroll" style="margin-top:16px"><table id="tCh" style="min-width:820px"></table></div>
+</section>
+
+<section class="band">
+  <h2>Cosechas del piloto mes a mes</h2>
+  <p class="lead">Altas de cada mes según la rampa del piloto (los meses 1 y 2 son de aprendizaje), hogares activos después de las bajas, margen, inversión y resultado acumulado. La venta se detiene en el mes 6 para evaluar; los meses 7 a 12 muestran cómo sigue pagando la base.</p>
+  <div class="scroll"><table id="tMon" style="min-width:900px"></table></div>
+</section>
+
+<section class="band">
+  <h2>Qué tiene que ser cierto</h2>
+  <p class="lead">Los umbrales que hay que vigilar: hasta dónde puede subir el costo de conseguir un hogar o bajar el margen antes de salir del verde.</p>
+  <div class="scroll"><table id="tTrue" style="min-width:640px"></table></div>
+  <div class="note" id="trueNote"></div>
+</section>
+
+<section class="band">
+  <h2>Supuestos y fuentes</h2>
+  <ul class="src">
+    <li><b>Del caso:</b> suscripción Vanti Max Total con Asistencia Vanti Max Hogar, un nuevo seguro de exequias y mantenimiento preventivo anual; meta de 20.000 clientes; piloto de 6 meses con un KPI de rentabilidad, uno de retención y uno de engagement.</li>
+    <li><b>Precios de Vanti (grupovanti.com, dic-2026):</b> Vanti Max $16.590 al mes IVA incluido; revisión periódica obligatoria residencial $107.500 (tarifa pública). Base: 2.577.384 clientes y 386.487 usuarios de Vanti Max (Informe de Gestión 2024, Vanti S.A. ESP).</li>
+    <li><b>Costo de la revisión en el canal 1:</b> $40.000 por hogar (costo interno supuesto, no la tarifa de $107.500). Se cuenta como costo de adquisición porque el plan la paga al entrar; Vanti Max ya la protege con permanencia de 12 meses.</li>
+    <li><b>Seguro de exequias:</b> $5.000.000 de suma fija + 1 año de gas si fallece el titular; prima $6.900 al mes a la aseguradora (tarifa de mercado ~$1.290 por millón); comisión de canal supuesta.</li>
+    <li><b>Canal 2:</b> a hogares nuevos les pagamos la próxima factura de gas (solo con consumo promedio de hasta $25.000 al mes, después del primer pago); a quien ya tiene Vanti Max no se le da promoción.</li>
+    <li><b>Supuestos propios:</b> costos de servicio, recaudo, conversión, bajas y uso. Todo se recalibra con los datos internos de Vanti Max en la primera semana del piloto.</li>
+  </ul>
+</section>
+<footer>Vanti Max Total · Caso de negocio · Juan Ramírez · Diciembre de 2026. Las cifras se recalculan en tu navegador con los supuestos del panel.</footer>
+</main>
+
+<aside aria-label="Supuestos editables">
+  <div class="tag">Supuestos del modelo (editables)</div>
+  <h3>Precio y seguro</h3><div id="g1"></div>
+  <h3>Costos por hogar al mes</h3><div id="g2"></div>
+  <h3>Canal 1 · Revisión obligatoria</h3><p class="hint">Hogares sin Vanti Max con la revisión por vencer en los 6 meses</p><div id="g3"></div>
+  <h3>Canal 2 · Factura de cada mes · nuevos</h3><p class="hint">Buenos pagadores de estratos 2 y 3 con gas de hasta $25.000</p><div id="g4"></div>
+  <h3>Canal 2 · Clientes Vanti Max que suben</h3><div id="g5"></div>
+  <h3>Rampa de altas del piloto</h3><p class="hint">% de las altas que entra cada mes (debe sumar 100%)</p><div id="g6"></div><div class="warn" id="rampWarn"></div>
+  <button class="btn" id="reset">Volver a los supuestos base</button>
+</aside>
+</div>
+
+<script>
+{
+const D={precio:23900,pVM:16590,iva:19,prima:6900,comP:20,serv:7000,rec:1000,
+ c1E:210000,c1C:60,c1V:8,c1A:12000,c1R:40000,c1B:1.5,c1U:25,
+ c2E:240000,c2V:2.5,c2G:22000,c2K:2000,c2B:3,c2U:40,
+ upE:200000,upV:2,upK:2000,upB:2,upU:35,ramp:[5,10,20,22.5,22.5,20]};
+let P=JSON.parse(JSON.stringify(D));
+const nf=new Intl.NumberFormat('es-CO',{maximumFractionDigits:0});
+const n0=v=>nf.format(Math.round(v)),cop=v=>(v<0?'−$':'$')+n0(Math.abs(v)),mm=v=>(v<0?'−$':'$')+n0(Math.abs(v)/1e6)+' MM';
+const pc=(v,d=1)=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:d}).format(v)+'%';
+const m1=v=>new Intl.NumberFormat('es-CO',{maximumFractionDigits:1,minimumFractionDigits:1}).format(v);
+const $=id=>document.getElementById(id);
+const F=[['g1','precio','Precio de Vanti Max Total (IVA incl.)','$'],['g1','pVM','Parte Vanti Max (IVA incl.)','$'],['g1','iva','IVA sobre la parte Vanti Max','%'],['g1','prima','Prima del seguro a la aseguradora','$'],['g1','comP','Comisión de canal sobre la prima','%'],
+ ['g2','serv','Asistencias, revisión y mantenimiento (uso esperado)','$'],['g2','rec','Recaudo, servicio y mora','$'],
+ ['g3','c1E','Hogares por certificar','#'],['g3','c1C','Contactados','%'],['g3','c1V','Compran','%'],['g3','c1A','Comisión del asesor por venta','$'],['g3','c1R','Costo de la revisión que paga el plan','$'],['g3','c1B','Bajas al mes (con permanencia)','%'],['g3','c1U','Usan al menos 1 servicio en 6 meses','%'],
+ ['g4','c2E','Hogares elegibles','#'],['g4','c2V','Compran','%'],['g4','c2G','Factura de gas que pagamos (promedio)','$'],['g4','c2K','Contacto y cierre digital','$'],['g4','c2B','Bajas al mes','%'],['g4','c2U','Usan al menos 1 servicio en 6 meses','%'],
+ ['g5','upE','Clientes Vanti Max contactables','#'],['g5','upV','Suben de plan','%'],['g5','upK','Contacto y cierre digital','$'],['g5','upB','Bajas al mes','%'],['g5','upU','Usan al menos 1 servicio en 6 meses','%']];
+function field(g,k,l,u,i){const id=k+(i??''),v=i==null?P[k]:P[k][i];$(g).insertAdjacentHTML('beforeend',`<div class="f"><label for="${id}">${l}</label><div class="u"><input type="number" id="${id}" data-k="${k}" ${i!=null?`data-i="${i}"`:''} value="${v}" step="any" inputmode="decimal"><em>${u}</em></div></div>`)}
+F.forEach(f=>field(...f));D.ramp.forEach((r,i)=>field('g6','ramp','Mes '+(i+1),'%',i));
+const sem=(v,g,y,lowGood)=>lowGood?(v<=g?'g':v<=y?'y':'r'):(v>=g?'g':v>=y?'y':'r');
+const lbl={g:'Escalar',y:'Ajustar',r:'Parar'};
+function run(p){
+ const netoVM=p.pVM/(1+p.iva/100),seg=p.precio-p.pVM,com=p.prima*p.comP/100,mSeg=seg-p.prima+com,mNew=netoVM-p.serv-p.rec+mSeg;
+ const C=[{k:'c1',n:'Revisión obligatoria',sub:'Nuevos en Vanti Max',alt:p.c1E*p.c1C/100*p.c1V/100,cac:p.c1A+p.c1R,m:mNew,b:p.c1B,u:p.c1U,
+   steps:[['Hogares por certificar',p.c1E],['Contactados ('+pc(p.c1C,0)+')',p.c1E*p.c1C/100],['Compran ('+pc(p.c1V)+')',p.c1E*p.c1C/100*p.c1V/100]],cacT:`Asesor ${cop(p.c1A)} + revisión ${cop(p.c1R)}`},
+  {k:'c2',n:'Factura de cada mes',sub:'Nuevos en Vanti Max',alt:p.c2E*p.c2V/100,cac:p.c2G+p.c2K,m:mNew,b:p.c2B,u:p.c2U,
+   steps:[['Hogares elegibles',p.c2E],['Se vinculan ('+pc(p.c2V)+')',p.c2E*p.c2V/100]],cacT:`Gas pagado ${cop(p.c2G)} + contacto ${cop(p.c2K)}`},
+  {k:'up',n:'Factura de cada mes',sub:'Clientes Vanti Max que suben',alt:p.upE*p.upV/100,cac:p.upK,m:mSeg,b:p.upB,u:p.upU,
+   steps:[['Clientes Vanti Max',p.upE],['Suben de plan ('+pc(p.upV)+')',p.upE*p.upV/100]],cacT:`Contacto ${cop(p.upK)}, sin promoción`}];
+ C.forEach(c=>{c.pb=c.m>0?c.cac/c.m:Infinity;c.pe=Math.pow(1-c.b/100,6)*100});
+ const N=C.reduce((s,c)=>s+c.alt,0),inv=C.reduce((s,c)=>s+c.alt*c.cac,0),mg=C.reduce((s,c)=>s+c.alt*c.m,0);
+ const pb=mg>0?inv/mg:Infinity,pe=C.reduce((s,c)=>s+c.alt*c.pe,0)/N,us=C.reduce((s,c)=>s+c.alt*c.u,0)/N;
+ const act=C.map(()=>0),rows=[];let ci=0,cm=0;
+ for(let m=1;m<=12;m++){let alt=0,a=0,mar=0,invM=0;const byC=[];
+  C.forEach((c,i)=>{const nw=m<=6?c.alt*p.ramp[m-1]/100:0;act[i]=act[i]*(1-c.b/100)+nw;alt+=nw;a+=act[i];mar+=act[i]*c.m;invM+=nw*c.cac;byC.push(act[i])});
+  ci+=invM;cm+=mar;rows.push({m,alt,a,byC,mar,invM,ci,cm,net:cm-ci})}
+ const be=rows.find(r=>r.net>=0);
+ return {netoVM,seg,com,mSeg,mNew,C,N,inv,mg,pb,pe,us,rows,be}}
+function draw(R){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!R)return;const nar=W<520,L=nar?44:64,Rr=14,T=20,B=34,rows=R.rows;
+ const mx=Math.max(...rows.map(r=>Math.max(r.ci,r.cm)))*1.1,mn=Math.min(0,...rows.map(r=>r.net))*1.1,x=m=>L+(m-1)/11*(W-L-Rr),y=v=>T+(mx-v)/(mx-mn)*(H-T-B);
+ let o='';const stp=mx>3e9?1e9:mx>1.2e9?5e8:2e8;for(let v=Math.ceil(mn/stp)*stp;v<=mx;v+=stp)o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${n0(v/1e6)}</text>`;
+ o+=`<line x1="${L}" x2="${W-Rr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mut)"/>`;
+ const bw=Math.max(6,(W-L-Rr)/12*.42);rows.forEach(r=>{const y0=y(0),y1=y(r.net);o+=`<rect x="${x(r.m)-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(Math.abs(y1-y0),1)}" rx="3" fill="var(--yel)" opacity=".85"/>`});
+ const line=(k,c)=>`<path d="${rows.map((r,i)=>(i?'L':'M')+x(r.m)+','+y(r[k])).join('')}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round"/>`;
+ o+=line('ci','var(--red)')+line('cm','var(--navy)');
+ if(R.be){const bx=x(R.be.m);o+=`<line x1="${bx}" x2="${bx}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="5 5"/><text x="${bx+(bx>W*.7?-8:8)}" y="${T+14}" text-anchor="${bx>W*.7?'end':'start'}" font-size="14" font-weight="800" fill="var(--ink)">El piloto se paga en el mes ${R.be.m}</text>`}
+ rows.forEach(r=>{if(!nar||r.m%2===1)o+=`<text x="${x(r.m)}" y="${H-B+20}" text-anchor="middle" font-size="12" fill="var(--mut)">${r.m===1?'Mes 1':r.m}</text>`});
+ o+=`<text x="${L}" y="${T-6}" font-size="12" fill="var(--mut)">$ millones</text>`;s.innerHTML=o}
+let lastR=null;
+function setK(id,v,status,sub){const k=$('k'+id);k.className='k '+status;$('p'+id).className='pill '+status;$('p'+id).textContent=lbl[status];$('s'+id).textContent=sub;$('v'+id).textContent=v}
+function render(){const R=run(P);lastR=R;const rs=P.ramp.reduce((a,b)=>a+b,0);$('rampWarn').textContent=Math.abs(rs-100)>0.01?`La rampa suma ${pc(rs)}: debe sumar 100%.`:'';
+ const sPB=sem(R.pb,6,8,true),sPE=sem(R.pe,85,75),sUS=sem(R.us,30,20),all=[sPB,sPE,sUS];
+ const yr=R.rows[11];
+ $('title').textContent=all.every(s=>s==='g')?`Los tres indicadores del piloto quedan en verde: cada hogar se paga en ${m1(R.pb)} meses`:`Con estos supuestos, ${all.filter(s=>s!=='g').length} de los 3 indicadores del piloto sale del verde`;
+ $('sub').textContent=`${n0(R.N)} hogares en 6 meses (${n0(R.C[0].alt+R.C[1].alt)} nuevos para Vanti Max y ${n0(R.C[2].alt)} que suben de plan). Invertimos ${mm(R.inv)} en conseguirlos y, con las bajas, la base deja ${mm(yr.cm)} de margen en 12 meses.`;
+ setK('PB',m1(R.pb)+' meses',sPB,`Promedio de los dos canales · ${R.C.map(c=>(c.k==='up'?'suben':c.k==='c1'?'canal 1':'canal 2')+' '+m1(c.pb)).join(' · ')}`);
+ setK('PE',pc(R.pe),sPE,`${R.C.map(c=>(c.k==='up'?'suben':c.k==='c1'?'canal 1':'canal 2')+' '+pc(c.pe,0)).join(' · ')}`);
+ setK('US',pc(R.us),sUS,`Al menos un servicio de gas o de hogar en sus primeros 6 meses`);
+ $('vMG').textContent=mm(yr.cm);$('sMG').textContent=`Inversión ${mm(yr.ci)} · neto ${mm(yr.net)}`;
+ $('curveLead').textContent=R.be?`La inversión se concentra en los meses de venta; el margen de la base la alcanza en el mes ${R.be.m} y al mes 12 el piloto deja ${mm(yr.net)} netos.`:`Con estos supuestos el piloto no recupera la inversión en 12 meses.`;
+ const u=[['Precio que paga el hogar (IVA incl.)',P.precio,P.precio-P.pVM],['− IVA de la parte Vanti Max',-(P.pVM-R.netoVM),0],['− Prima a la aseguradora',-P.prima,-P.prima],['+ Comisión de canal sobre la prima',R.com,R.com],['− Asistencias, revisión y mantenimiento',-P.serv,0],['− Recaudo, servicio y mora',-P.rec,0]];
+ $('tUnit').innerHTML=`<thead><tr><th>Concepto al mes</th><th class="n">Hogar nuevo</th><th class="n">Hogar que sube</th></tr></thead><tbody>`+u.map(r=>`<tr><td>${r[0]}</td><td class="n">${cop(r[1])}</td><td class="n">${r[2]?cop(r[2]):'—'}</td></tr>`).join('')+`<tr class="tot"><td>Margen de contribución</td><td class="n">${cop(R.mNew)}</td><td class="n">${cop(R.mSeg)}</td></tr></tbody>`;
+ $('chans').innerHTML=R.C.map(c=>{const st=sem(c.pb,6,8,true);return `<div class="cc"><h3>${c.n}</h3><div class="f1">${c.sub}</div>${c.steps.map(s=>`<div class="step"><span>${s[0]}</span><b>${n0(s[1])}</b></div>`).join('')}<div class="step"><span>Cuesta conseguir cada hogar</span><b>${cop(c.cac)}</b></div><div class="hint">${c.cacT}</div><div class="res"><span class="big">${m1(c.pb)}</span><span>meses para pagarse</span> <span class="pill ${st}">${lbl[st]}</span></div></div>`}).join('');
+ $('tCh').innerHTML=`<thead><tr><th>Canal</th><th class="n">Altas</th><th class="n">Costo por hogar</th><th class="n">Margen al mes</th><th class="n">Payback</th><th class="n">Persistencia 6 m</th><th class="n">Usan su plan</th><th class="n">Inversión</th></tr></thead><tbody>`+R.C.map(c=>`<tr><td>${c.n} · ${c.sub}</td><td class="n">${n0(c.alt)}</td><td class="n">${cop(c.cac)}</td><td class="n">${cop(c.m)}</td><td class="n">${m1(c.pb)} meses</td><td class="n">${pc(c.pe)}</td><td class="n">${pc(c.u,0)}</td><td class="n">${mm(c.alt*c.cac)}</td></tr>`).join('')+`<tr class="tot"><td>Piloto</td><td class="n">${n0(R.N)}</td><td class="n">${cop(R.inv/R.N)}</td><td class="n">${cop(R.mg/R.N)}</td><td class="n">${m1(R.pb)} meses</td><td class="n">${pc(R.pe)}</td><td class="n">${pc(R.us)}</td><td class="n">${mm(R.inv)}</td></tr></tbody>`;
+ $('tMon').innerHTML=`<thead><tr><th>Mes</th><th class="n">Altas</th><th class="n">Activos canal 1</th><th class="n">Activos canal 2</th><th class="n">Activos que subieron</th><th class="n">Activos total</th><th class="n">Margen del mes</th><th class="n">Inversión del mes</th><th class="n">Neto acumulado</th></tr></thead><tbody>`+R.rows.map(r=>`<tr${r.m===6?' style="border-bottom:2px solid var(--ink)"':''}><td>${r.m}${r.m<=2?' · aprendizaje':r.m===6?' · fin de la venta':''}</td><td class="n">${r.alt?n0(r.alt):'—'}</td>${r.byC.map(v=>`<td class="n">${n0(v)}</td>`).join('')}<td class="n"><b>${n0(r.a)}</b></td><td class="n">${mm(r.mar)}</td><td class="n">${r.invM?mm(r.invM):'—'}</td><td class="n" style="color:${r.net<0?'var(--red)':'var(--ok)'};font-weight:800">${mm(r.net)}</td></tr>`).join('')+'</tbody>';
+ $('tTrue').innerHTML=`<thead><tr><th>Canal</th><th class="n">Costo por hogar hoy</th><th class="n">Máximo para ≤6 meses</th><th class="n">Margen hoy</th><th class="n">Mínimo para ≤6 meses</th></tr></thead><tbody>`+R.C.map(c=>`<tr><td>${c.n} · ${c.sub}</td><td class="n">${cop(c.cac)}</td><td class="n">${cop(c.m*6)}</td><td class="n">${cop(c.m)}</td><td class="n">${cop(c.cac/6)}</td></tr>`).join('')+'</tbody>';
+ const c1=R.C[0];$('trueNote').innerHTML=c1.pb>6?`<b>El canal 1 es el que más pesa:</b> la revisión que paga el plan lo deja en ${m1(c1.pb)} meses, en amarillo. Lo protege la permanencia de 12 meses que Vanti Max ya usa en ese momento, y el promedio de los dos canales queda en ${m1(R.pb)} meses. Para llevarlo a verde, el costo por hogar tendría que bajar a ${cop(c1.m*6)} (por ejemplo, una comisión del asesor menor, porque la llamada para agendar la revisión ya ocurre) o el margen subir a ${cop(c1.cac/6)}.`:`<b>Los tres canales se pagan en 6 meses o menos.</b> El de la revisión obligatoria es el que tiene menos holgura porque el plan paga la revisión al entrar.`}
+document.querySelector('aside').addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;const v=parseFloat(t.value);if(isNaN(v))return;if(t.dataset.i!=null)P[t.dataset.k][+t.dataset.i]=v;else P[t.dataset.k]=v;render();draw(lastR)});
+$('reset').addEventListener('click',()=>{P=JSON.parse(JSON.stringify(D));document.querySelectorAll('aside input').forEach(i=>{const k=i.dataset.k;i.value=i.dataset.i!=null?D[k][+i.dataset.i]:D[k]});render();draw(lastR)});
+const ro=new ResizeObserver(()=>draw(lastR));ro.observe($('figWrap'));
+render();draw(lastR);
+}
+</script>
+</body>
+</html>
